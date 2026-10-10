@@ -85,6 +85,7 @@ import gregtech.common.blocks.BlockOresLegacy;
 import gregtech.common.blocks.BlockPad;
 import gregtech.common.blocks.BlockReinforced;
 import gregtech.common.blocks.BlockRenderer;
+import gregtech.common.blocks.BlockSaltWater;
 import gregtech.common.blocks.BlockSheetMetal;
 import gregtech.common.blocks.BlockStones;
 import gregtech.common.blocks.BlockTintedIndustrialGlass;
@@ -2012,6 +2013,7 @@ public class LoaderGTBlockFluid implements Runnable {
                 ItemList.Bottle_Salt_Water.get(1L),
                 ItemList.Bottle_Empty.get(1L)));
 
+        GameRegistry.registerBlock(new BlockSaltWater(Materials.SaltWater.mFluid), null, "gt.blockfluid.saltwater");
         GTFluidFactory.builder("potion.awkward")
             .withDefaultLocalName("Awkward Brew")
             .withStateAndTemperature(LIQUID, 295)
