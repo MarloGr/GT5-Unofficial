@@ -21,10 +21,13 @@ import static gregtech.api.util.GTRecipeBuilder.WILDCARD;
 
 import java.util.Locale;
 
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.world.World;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidRegistry;
 
@@ -49,6 +52,7 @@ import gregtech.api.items.ItemBreederCell;
 import gregtech.api.items.ItemCoolantCellIC;
 import gregtech.api.items.ItemRadioactiveCellIC;
 import gregtech.api.items.ItemShapeExtruder;
+import gregtech.api.items.MetaBaseItem;
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.BaseMetaTileEntity;
 import gregtech.api.util.GTDataUtils;
@@ -96,6 +100,7 @@ import gregtech.common.items.ItemFluidDisplay;
 import gregtech.common.items.ItemIntegratedCircuit;
 import gregtech.common.items.ItemMagLevHarness;
 import gregtech.common.items.ItemNeutronReflector;
+import gregtech.common.items.ItemSaltWaterBucket;
 import gregtech.common.items.ItemSensorCard;
 import gregtech.common.items.ItemTierDrone;
 import gregtech.common.items.ItemVolumetricFlask;
@@ -107,6 +112,7 @@ import gregtech.common.items.MetaGeneratedItem98;
 import gregtech.common.items.MetaGeneratedItem99;
 import gregtech.common.items.MetaGeneratedTool01;
 import gregtech.common.items.armor.MechArmorLoader;
+import gregtech.common.items.behaviors.BehaviourNone;
 import gregtech.common.ores.GTOreAdapter;
 import gregtech.common.tileentities.render.RenderingTileEntityBlackhole;
 import gregtech.common.tileentities.render.RenderingTileEntityLaser;
@@ -2013,7 +2019,25 @@ public class LoaderGTBlockFluid implements Runnable {
                 ItemList.Bottle_Salt_Water.get(1L),
                 ItemList.Bottle_Empty.get(1L)));
 
-        GameRegistry.registerBlock(new BlockSaltWater(Materials.SaltWater.mFluid), null, "gt.blockfluid.saltwater");
+        BlockSaltWater saltWater = new BlockSaltWater(Materials.SaltWater.mFluid);
+        GameRegistry.registerBlock(saltWater, null, "gt.blockfluid.saltwater");
+        ItemSaltWaterBucket saltWaterBucket = new ItemSaltWaterBucket(saltWater);
+        GameRegistry.registerItem(saltWaterBucket, "gt.saltwater.bucket");
+        MinecraftForge.EVENT_BUS.register(saltWaterBucket);
+        saltWaterBucket.registerDispenserBehavior();
+        FluidContainerRegistry.registerFluidContainer(
+            Materials.SaltWater.getFluid(1000),
+            new ItemStack(saltWaterBucket),
+            new ItemStack(Items.bucket));
+        GTOreDictUnificator.registerOre(OrePrefixes.bucket, Materials.SaltWater, new ItemStack(saltWaterBucket));
+        ItemStack saltWaterCell = Materials.SaltWater.getCells(1);
+        ((MetaBaseItem) saltWaterCell.getItem()).addItemBehavior(saltWaterCell.getItemDamage(), new BehaviourNone() {
+
+            @Override
+            public ItemStack onItemRightClick(MetaBaseItem item, ItemStack stack, World world, EntityPlayer player) {
+                return saltWaterBucket.placeCell(stack, world, player);
+            }
+        });
         GTFluidFactory.builder("potion.awkward")
             .withDefaultLocalName("Awkward Brew")
             .withStateAndTemperature(LIQUID, 295)

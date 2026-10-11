@@ -141,6 +141,7 @@ import gregtech.api.util.GTSpawnEventHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.WorldSpawnedEventBuilder;
 import gregtech.client.renderer.waila.TTRenderGTProgressBar;
+import gregtech.common.blocks.BlockSaltWater;
 import gregtech.common.config.OPStuff;
 import gregtech.common.data.GTPowerfailTracker;
 import gregtech.common.data.drone.CameraViewportManager;
@@ -148,6 +149,7 @@ import gregtech.common.data.maglev.TetherManager;
 import gregtech.common.entity.EntityDrone;
 import gregtech.common.handlers.OffhandToolFunctionalityHandler;
 import gregtech.common.items.ItemGTToolbox;
+import gregtech.common.items.ItemSaltWaterBucket;
 import gregtech.common.items.MetaGeneratedItem98;
 import gregtech.common.misc.GlobalEnergyWorldSavedData;
 import gregtech.common.misc.GlobalMetricsCoverDatabase;
@@ -689,6 +691,22 @@ public class GTProxy implements IFuelHandler {
                     Materials.Milk.getFluid(1_000),
                     GTOreDictUnificator.get(OrePrefixes.bucketClay, Materials.Milk, 1L),
                     GTOreDictUnificator.get(OrePrefixes.bucketClay, Materials.Empty, 1L)));
+
+            ItemStack emptyClayBucket = GTOreDictUnificator.get(OrePrefixes.bucketClay, Materials.Empty, 1L);
+            ItemSaltWaterBucket claySaltWaterBucket = new ItemSaltWaterBucket(
+                (BlockSaltWater) Materials.SaltWater.mFluid.getBlock(),
+                OrePrefixes.bucketClay,
+                emptyClayBucket,
+                "iguanatweakstconstruct:clayBucketWater");
+            claySaltWaterBucket.setUnlocalizedName("gt.saltwater.bucket.clay");
+            GameRegistry.registerItem(claySaltWaterBucket, "gt.saltwater.bucket.clay");
+            FluidContainerRegistry.registerFluidContainer(
+                Materials.SaltWater.getFluid(1000),
+                new ItemStack(claySaltWaterBucket),
+                emptyClayBucket);
+            GTOreDictUnificator
+                .registerOre(OrePrefixes.bucketClay, Materials.SaltWater, new ItemStack(claySaltWaterBucket));
+            claySaltWaterBucket.registerDispenserBehavior();
         }
 
         if (!this.enableUndergroundGravelGen) PREVENTED_ORES.add(OreGenEvent.GenerateMinable.EventType.GRAVEL);

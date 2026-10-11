@@ -1,8 +1,11 @@
 package gregtech.common.blocks;
 
+import java.util.Random;
+
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.Blocks;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
@@ -12,6 +15,7 @@ import net.minecraftforge.fluids.Fluid;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.enums.Materials;
 
 public class BlockSaltWater extends BlockFluidClassic {
 
@@ -25,7 +29,7 @@ public class BlockSaltWater extends BlockFluidClassic {
 
     @Override
     public String getLocalizedName() {
-        return getFluid().getLocalizedName();
+        return Materials.SaltWater.getLocalizedName();
     }
 
     @Override
@@ -41,7 +45,22 @@ public class BlockSaltWater extends BlockFluidClassic {
     @Override
     @SideOnly(Side.CLIENT)
     public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
-        return Blocks.water.colorMultiplier(world, x, y, z);
+        // Placeholder artwork: retain resource-pack water animation and darken it until final assets are supplied.
+        int color = Blocks.water.colorMultiplier(world, x, y, z);
+        return ((color & 0xFEFEFE) >>> 1) + ((color & 0xFCFCFC) >>> 2);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public void randomDisplayTick(World world, int x, int y, int z, Random random) {
+        world.spawnParticle(
+            "bubble",
+            x + random.nextDouble(),
+            y + random.nextDouble(),
+            z + random.nextDouble(),
+            0.0D,
+            0.1D,
+            0.0D);
     }
 
     @Override
@@ -66,5 +85,6 @@ public class BlockSaltWater extends BlockFluidClassic {
             entity.motionY = Math.min(0.7D, entity.motionY + 0.06D);
         }
         entity.fallDistance = 0.0F;
+        if (entity instanceof EntityLivingBase) entity.setAir(300);
     }
 }
