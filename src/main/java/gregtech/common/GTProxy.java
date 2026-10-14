@@ -697,7 +697,7 @@ public class GTProxy implements IFuelHandler {
                 (BlockSaltWater) Materials.SaltWater.mFluid.getBlock(),
                 OrePrefixes.bucketClay,
                 emptyClayBucket,
-                "iguanatweakstconstruct:clayBucketWater");
+                "gregtech:bucket/saltwater_clay");
             claySaltWaterBucket.setUnlocalizedName("gt.saltwater.bucket.clay");
             GameRegistry.registerItem(claySaltWaterBucket, "gt.saltwater.bucket.clay");
             FluidContainerRegistry.registerFluidContainer(

@@ -19,8 +19,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
@@ -33,7 +32,7 @@ public class ItemSaltWaterBucket extends ItemBucket {
     private final ItemStack emptyBucket;
 
     public ItemSaltWaterBucket(BlockSaltWater saltWater) {
-        this(saltWater, OrePrefixes.bucket, new ItemStack(Items.bucket), "minecraft:bucket_water");
+        this(saltWater, OrePrefixes.bucket, new ItemStack(Items.bucket), "gregtech:bucket/saltwater");
     }
 
     public ItemSaltWaterBucket(BlockSaltWater saltWater, OrePrefixes prefix, ItemStack emptyBucket, String texture) {
@@ -43,14 +42,8 @@ public class ItemSaltWaterBucket extends ItemBucket {
         this.emptyBucket = emptyBucket.copy();
         setUnlocalizedName("gt.saltwater.bucket");
         setTextureName(texture);
+        setCreativeTab(GregTechAPI.TAB_GREGTECH_MATERIALS);
         setContainerItem(emptyBucket.getItem());
-    }
-
-    // Placeholder artwork: reuse each water bucket texture with a darker tint until final assets are supplied.
-    @Override
-    @SideOnly(Side.CLIENT)
-    public int getColorFromItemStack(ItemStack stack, int pass) {
-        return 0xBFBFBF;
     }
 
     @Override

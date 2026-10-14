@@ -19,6 +19,8 @@ import gregtech.api.enums.Materials;
 
 public class BlockSaltWater extends BlockFluidClassic {
 
+    private IIcon stillIcon, flowingIcon;
+
     public BlockSaltWater(Fluid fluid) {
         super(fluid, Material.water);
         setBlockName("gt.blockfluid.saltwater");
@@ -34,18 +36,21 @@ public class BlockSaltWater extends BlockFluidClassic {
 
     @Override
     @SideOnly(Side.CLIENT)
-    public void registerBlockIcons(IIconRegister register) {}
+    public void registerBlockIcons(IIconRegister register) {
+        stillIcon = register.registerIcon("gregtech:fluids/saltwater_still");
+        flowingIcon = register.registerIcon("gregtech:fluids/saltwater_flow");
+    }
 
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
-        return Blocks.water.getIcon(side, meta);
+        return side <= 1 ? stillIcon : flowingIcon;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
-        // Placeholder artwork: retain resource-pack water animation and darken it until final assets are supplied.
+        // Water-derived placeholder textures retain the biome tint and are darkened by 25%.
         int color = Blocks.water.colorMultiplier(world, x, y, z);
         return ((color & 0xFEFEFE) >>> 1) + ((color & 0xFCFCFC) >>> 2);
     }
