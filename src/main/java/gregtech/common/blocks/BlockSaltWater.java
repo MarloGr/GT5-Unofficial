@@ -19,8 +19,6 @@ import gregtech.api.enums.Materials;
 
 public class BlockSaltWater extends BlockFluidClassic {
 
-    private IIcon stillIcon, flowingIcon;
-
     public BlockSaltWater(Fluid fluid) {
         super(fluid, Material.water);
         setBlockName("gt.blockfluid.saltwater");
@@ -35,16 +33,27 @@ public class BlockSaltWater extends BlockFluidClassic {
     }
 
     @Override
+    public int getRenderType() {
+        return Blocks.water.getRenderType();
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean shouldSideBeRendered(IBlockAccess world, int x, int y, int z, int side) {
+        return Blocks.water.shouldSideBeRendered(world, x, y, z, side);
+    }
+
+    @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        stillIcon = register.registerIcon("gregtech:fluids/saltwater_still");
-        flowingIcon = register.registerIcon("gregtech:fluids/saltwater_flow");
+        // The registered fluid supplies both icons.
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
-        return side <= 1 ? stillIcon : flowingIcon;
+        IIcon icon = side <= 1 ? definedFluid.getStillIcon() : definedFluid.getFlowingIcon();
+        return icon != null ? icon : Blocks.water.getIcon(side, meta);
     }
 
     @Override
@@ -83,12 +92,27 @@ public class BlockSaltWater extends BlockFluidClassic {
     }
 
     @Override
-    public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
-        if (world.isAirBlock(x, y + 1, z)) {
-            entity.motionY = Math.min(1.8D, entity.motionY + 0.1D);
-        } else {
-            entity.motionY = Math.min(0.7D, entity.motionY + 0.06D);
+    protected boolean canFlowInto(IBlockAccess world, int x, int y, int z) {
+        var block = world.getBlock(x, y, z);
+        return block == this || (!block.getMaterial()
+            .isLiquid() && super.canFlowInto(world, x, y, z));
+    }
+
+    private boolean isBelowOrAtSource(World world, int x, int y, int z) {
+        // Forge can assign the same flow level to falling fluid and sideways spill.
+        for (; y < world.getHeight() && world.getBlock(x, y, z) == this; y++) {
+            if (world.getBlockMetadata(x, y, z) == 0) return true;
         }
+        return false;
+    }
+
+    @Override
+    public void onEntityCollidedWithBlock(World world, int x, int y, int z, Entity entity) {
+        boolean atSurface = world.isAirBlock(x, y + 1, z);
+        double strength = isBelowOrAtSource(world, x, y, z) ? 1.0D : 0.25D;
+        double acceleration = (atSurface ? 0.1D : 0.06D) * strength;
+        double speedLimit = (atSurface ? 1.8D : 0.7D) * strength;
+        if (entity.motionY < speedLimit) entity.motionY = Math.min(speedLimit, entity.motionY + acceleration);
         entity.fallDistance = 0.0F;
         if (entity instanceof EntityLivingBase) entity.setAir(300);
     }

@@ -20,7 +20,6 @@ import net.minecraftforge.fluids.FluidStack;
 import cpw.mods.fml.common.eventhandler.Event;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import gregtech.api.GregTechAPI;
-import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.common.blocks.BlockSaltWater;
@@ -127,10 +126,9 @@ public class ItemSaltWaterBucket extends ItemBucket {
     }
 
     public ItemStack placeCell(ItemStack stack, World world, EntityPlayer player) {
-        if (world.isRemote || super.onItemRightClick(stack, world, player).getItem() != Items.bucket) return stack;
-        ItemStack empty = ItemList.Cell_Empty.get(1);
-        if (--stack.stackSize == 0) return empty;
-        if (!player.inventory.addItemStackToInventory(empty)) player.dropPlayerItemWithRandomChoice(empty, false);
+        if (!world.isRemote && super.onItemRightClick(stack, world, player).getItem() == Items.bucket) {
+            stack.stackSize--;
+        }
         return stack;
     }
 
